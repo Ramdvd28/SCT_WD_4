@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Task Manager</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background: #f4f4f4; }
+        h1 { text-align: center; }
+        #taskForm { display: flex; gap: 10px; margin-bottom: 20px; }
+        #taskForm input, #taskForm button { padding: 8px; font-size: 16px; }
+        ul { list-style: none; padding: 0; }
+        li { background: #fff; margin-bottom: 10px; padding: 10px; border-radius: 5px; display: flex; align-items: center; gap: 10px; }
+        .completed { text-decoration: line-through; color: #888; }
+        .edit-input { width: 200px; }
+        .task-actions button { margin-left: 5px; }
+        .task-date { font-size: 0.9em; color: #555; margin-left: auto; }
+    </style>
+</head>
+<body>
+    <h1>Task Manager</h1>
+    <form id="taskForm">
+        <input type="text" id="taskInput" placeholder="Add new task..." required>
+        <input type="datetime-local" id="taskDate">
+        <button type="submit">Add Task</button>
+    </form>
+    <ul id="taskList"></ul>
+
+    <script>
+        const taskForm = document.getElementById('taskForm');
+        const taskInput = document.getElementById('taskInput');
+        const taskDate = document.getElementById('taskDate');
+        const taskList = document.getElementById('taskList');
+
+        let tasks = [];
+
+        function renderTasks() {
+            taskList.innerHTML = '';
+            tasks.forEach((task, idx) => {
+                const li = document.createElement('li');
+                li.className = task.completed ? 'completed' : '';
+
+                // Checkbox
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.checked = task.completed;
+                checkbox.addEventListener('change', () => {
+                    task.completed = !task.completed;
+                    renderTasks();
+                });
+                li.appendChild(checkbox);
+
+                // Task text or edit input
+                if (task.editing) {
+                    const editInput = document.createElement('input');
+                    editInput.type = 'text';
+                    editInput.value = task.text;
+                    editInput.className = 'edit-input';
+                    li.appendChild(editInput);
+
+                    const saveBtn = document.createElement('button');
+                    saveBtn.textContent = 'Save';
+                    saveBtn.type = 'button';
+                    saveBtn.onclick = () => {
+                        task.text = editInput.value.trim() || task.text;
+                        task.editing = false;
+                        renderTasks();
+                    };
+                    li.appendChild(saveBtn);
+
+                    const cancelBtn = document.createElement('button');
+                    cancelBtn.textContent = 'Cancel';
+                    cancelBtn.type = 'button';
+                    cancelBtn.onclick = () => {
+                        task.editing = false;
+                        renderTasks();
+                    };
+                    li.appendChild(cancelBtn);
+                } else {
+                    const span = document.createElement('span');
+                    span.textContent = task.text;
+                    li.appendChild(span);
+
+                    // Actions
+                    const actions = document.createElement('span');
+                    actions.className = 'task-actions';
+
+                    const editBtn = document.createElement('button');
+                    editBtn.textContent = 'Edit';
+                    editBtn.type = 'button';
+                    editBtn.onclick = () => {
+                        task.editing = true;
+                        renderTasks();
+                    };
+                    actions.appendChild(editBtn);
+
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.textContent = 'Delete';
+                    deleteBtn.type = 'button';
+                    deleteBtn.onclick = () => {
+                        tasks.splice(idx, 1);
+                        renderTasks();
+                    };
+                    actions.appendChild(deleteBtn);
+
+                    li.appendChild(actions);
+                }
+
+                // Date/time
+                if (task.date) {
+                    const dateSpan = document.createElement('span');
+                    dateSpan.className = 'task-date';
+                    dateSpan.textContent = new Date(task.date).toLocaleString();
+                    li.appendChild(dateSpan);
+                }
+
+                taskList.appendChild(li);
+            });
+        }
+
+        taskForm.onsubmit = e => {
+            e.preventDefault();
+            const text = taskInput.value.trim();
+            if (!text) return;
+            tasks.push({
+                text,
+                completed: false,
+                date: taskDate.value,
+                editing: false
+            });
+            taskInput.value = '';
+            taskDate.value = '';
+            renderTasks();
+        };
+
+        renderTasks();
+    </script>
+</body>
+</html>
